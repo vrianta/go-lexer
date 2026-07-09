@@ -1,6 +1,21 @@
 package golexer
 
+import "sort"
+
 func New(data []byte, settings Settings) lexer {
+
+	// slicing so hat we are only looking from bigger slice to smaller
+
+	sort.Slice(settings.Indentations, func(i, j int) bool {
+		return len(settings.Indentations[i].Start) >
+			len(settings.Indentations[j].Start)
+	})
+
+	sort.Slice(settings.Operators, func(i, j int) bool {
+		return len(settings.Operators[i]) >
+			len(settings.Operators[j])
+	})
+
 	return lexer{
 		data: data,
 		len:  uint64(len(data)),
@@ -37,13 +52,14 @@ func (l *lexer) Lex() (Tokens, error) {
 		case l.isLineEnd():
 			l.CreateLineEnd()
 			continue
+		case l.CreateIndent():
+			continue
 		case l.isLetter():
 			l.CreateIdentifier()
 			continue
 		case l.CreateOperator():
 			continue
-		case l.peek() == _Space:
-			l.advance()
+		case l.CreateWhiteSpaces():
 			continue
 		default:
 			l.CreateLiteral()

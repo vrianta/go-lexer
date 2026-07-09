@@ -1,0 +1,68 @@
+name: Joy
+version: 1.0
+active: true
+
+author:
+  name: Joy
+  email: joy@example.com
+
+languages:
+  - Go
+  - Python
+  - Rust
+
+database:
+  host: localhost
+  port: 5432
+  ssl: false
+
+servers:
+  - name: api
+    host: api.example.com
+    port: 8080
+
+  - name: web
+    host: web.example.com
+    port: 80
+
+tags: [go, yaml, lexer]
+
+colors:
+  red: "#ff0000"
+  green: "#00ff00"
+  blue: "#0000ff"
+
+defaults: &default
+  retries: 3
+  timeout: 30
+
+production:
+  <<: *default
+  timeout: 60
+
+literal: |
+  This is a literal block.
+  New lines are preserved.
+  Nothing is folded.
+
+folded: >
+  This is a folded block.
+  New lines become spaces
+  except for blank lines.
+
+multiline: |
+  line one
+  line two
+  line three
+
+nullValue: null
+emptyString: ""
+singleQuote: 'Hello'
+doubleQuote: "World"
+
+numbers:
+  int: 42
+  float: 3.14159
+  hex: 0xFF
+
+commentExample: value # This is a comment

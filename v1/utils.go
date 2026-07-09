@@ -26,8 +26,16 @@ func (l *lexer) peek() byte {
  * Line tracking should be handled separately when a newline is encountered.
  */
 func (l *lexer) advance() {
+	c := l.data[l.pos]
+
 	l.pos++
-	l.col++
+
+	if c == '\n' {
+		l.line++
+		l.col = 0
+	} else {
+		l.col++
+	}
 }
 
 /*

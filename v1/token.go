@@ -14,6 +14,9 @@ const (
 	TokenIndent
 	TokenDedent
 
+	TokenSpace
+	TokenTab
+
 	TokenLineEnd
 
 	TokenUnknown
@@ -26,6 +29,8 @@ var tokenTypeString = [...]string{
 	TokenLiteral:    "Literal",
 	TokenIndent:     "Indent",
 	TokenDedent:     "Dedent",
+	TokenSpace:      "Space",
+	TokenTab:        "Tab",
 	TokenLineEnd:    "Line End",
 	TokenUnknown:    "Unknown",
 }

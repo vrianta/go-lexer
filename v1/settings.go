@@ -22,4 +22,8 @@ type Settings struct {
 	 * for exaple go use \n c uses ;
 	 */
 	LineEnd []byte // tell what is considered as end of line can be ; : \n etc
+
+	// switches
+	RegisterSpaces bool
+	RegisterTabs   bool
 }
