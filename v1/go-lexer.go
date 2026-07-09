@@ -34,11 +34,19 @@ func (l *lexer) Lex() (Tokens, error) {
 
 	for !l.eof() { // looping via
 		switch {
-
+		case l.isLineEnd():
+			l.CreateLineEnd()
+			continue
 		case l.isLetter():
 			l.CreateIdentifier()
 			continue
 		case l.CreateOperator():
+			continue
+		case l.peek() == _Space:
+			l.advance()
+			continue
+		default:
+			l.CreateLiteral()
 			continue
 		}
 	}

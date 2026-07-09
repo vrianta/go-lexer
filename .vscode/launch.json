@@ -5,11 +5,20 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Debug",
+            "name": "Run",
             "type": "go",
             "request": "launch",
             "mode": "auto",
             "program": "${workspaceFolder}/example/main.go"
+        },
+        {
+            "name": "Debug",
+            "type": "go",
+            "request": "launch",
+            "mode": "auto",
+            "program": "${workspaceFolder}/example/main.go",
+            "showLog": false,
+            "logOutput": "debugger",
         }
     ]
 }

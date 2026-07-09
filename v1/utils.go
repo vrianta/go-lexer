@@ -49,19 +49,12 @@ func (l *lexer) emit(t TokenType, value []byte) {
 	})
 }
 
-// checking if the current byte is a letter or not
-func (l *lexer) isLetter() bool {
-	b := l.peek()
-	return (b >= 'a' && b <= 'z') ||
-		(b >= 'A' && b <= 'Z')
-}
-
 func (l *lexer) matchByte(b []byte) bool {
 	if l.pos+uint64(len(b)) > l.len {
 		return false
 	}
 
-	for i := 0; i < len(b); i++ {
+	for i := range b {
 		if l.data[l.pos+uint64(i)] != b[i] {
 			return false
 		}

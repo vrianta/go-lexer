@@ -5,7 +5,11 @@ import (
 )
 
 func main() {
-	lexer := golexer.New([]byte("test1 test2 = = :="), golexer.Settings{
+	lexer := golexer.New([]byte("test1 := \"test2\" \n var2 = 4"), golexer.Settings{
+		LineEnd: []byte{
+			';',
+			'\n',
+		},
 		Operators: [][]byte{
 			{'='},
 			{':', '='},

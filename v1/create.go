@@ -9,6 +9,7 @@ func (l *lexer) CreateIdentifier() {
 		}
 
 		if l.isLineEnd() { // means line is ending here and the line inding is mentioned by the Settings
+			l.CreateLineEnd()
 			break
 		}
 
@@ -36,4 +37,27 @@ func (l *lexer) CreateOperator() bool {
 	}
 
 	return false
+}
+
+func (l *lexer) CreateLiteral() {
+	start := l.pos
+
+	for !l.eof() {
+		if l.isLineEnd() {
+			l.emit(TokenLiteral, l.data[start:l.pos])
+			l.CreateLineEnd()
+			return
+		}
+
+		l.advance()
+	}
+
+	l.emit(TokenLiteral, l.data[start:l.pos])
+}
+
+func (l *lexer) CreateLineEnd() {
+	c := l.peek()
+
+	l.emit(TokenLineEnd, []byte{c})
+	l.advance()
 }
