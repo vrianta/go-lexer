@@ -15,10 +15,10 @@ func main() {
 	}
 	lexer := golexer.New(data, golexer.Settings{
 		Indentations: []golexer.Delimiter{
-			{
-				Start: []byte(`"`),
-				End:   []byte(`"`),
-			},
+			// {
+			// 	Start: []byte(`"`),
+			// 	End:   []byte(`"`),
+			// },
 			{
 				Start: []byte(`'`),
 				End:   []byte(`'`),
@@ -33,6 +33,10 @@ func main() {
 			},
 			{
 				Start: []byte("#"),
+				End:   []byte("\n"),
+			},
+			{
+				Start: []byte("|"),
 				End:   []byte("\n\n"),
 			},
 		},
@@ -42,6 +46,7 @@ func main() {
 		},
 
 		Operators: [][]byte{
+			{'"'},
 			{':'},
 			{'-'},
 			{'['},
@@ -56,6 +61,7 @@ func main() {
 			{','},
 			{'<', '<', ':'},
 		},
+		RegisterSpaces: true,
 	})
 	if Tokens, err := lexer.Lex(); err == nil {
 		Tokens.Print()

@@ -1,6 +1,9 @@
 package golexer
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 type TokenType uint8
 
@@ -61,4 +64,14 @@ func (t Tokens) Print() {
 	for _, token := range t {
 		fmt.Println(token)
 	}
+}
+
+func (t Tokens) String() string {
+	res := []string{}
+
+	for _, token := range t {
+		res = append(res, token.String())
+	}
+
+	return strings.Join(res, "\n")
 }

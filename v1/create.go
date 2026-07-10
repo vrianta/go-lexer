@@ -5,7 +5,7 @@ func (l *lexer) CreateIdentifier() {
 	for !l.eof() {
 		d := l.peek()
 		if d == _Space || d == _Tab { // means there is a space break and Identifier needs to stop
-			defer l.advance()
+			defer l.CreateWhiteSpaces()
 			break
 		}
 
@@ -42,6 +42,10 @@ func (l *lexer) CreateOperator() bool {
 				l.advance()
 			}
 
+			if !l.isLetter() {
+				l.CreateLiteral()
+			}
+
 			return true
 		}
 	}
@@ -55,15 +59,18 @@ func (l *lexer) CreateLiteral() {
 	for !l.eof() {
 		d := l.peek()
 		if d == _Space || d == _Tab { // means there is a space break and Identifier needs to stop
-			defer l.advance()
+			defer l.CreateWhiteSpaces()
 			break
 		}
 		if l.isLineEnd() {
-			l.emit(TokenLiteral, l.data[start:l.pos])
-			l.CreateLineEnd()
-			return
+			// l.emit(TokenLiteral, l.data[start:l.pos])
+			defer l.CreateLineEnd()
+			break
 		}
 
+		if l.CreateIndent() {
+			return
+		}
 		if l.isOperator() {
 			defer l.CreateLiteral()
 			defer l.CreateOperator()
@@ -72,8 +79,9 @@ func (l *lexer) CreateLiteral() {
 
 		l.advance()
 	}
-
-	l.emit(TokenLiteral, l.data[start:l.pos])
+	if start != l.pos {
+		l.emit(TokenLiteral, l.data[start:l.pos])
+	}
 }
 
 func (l *lexer) CreateLineEnd() {
@@ -115,43 +123,58 @@ func (l *lexer) CreateIndent() bool {
 			continue
 		}
 
+		// Opening delimiter.
 		l.emit(TokenIndent, d.Start)
 
 		for range d.Start {
-			// if l.peek() == '\n' {
-			// 	l.CreateLineEnd()
-			// }
 			l.advance()
 		}
 
+		// Beginning of the block.
+		startPos := l.pos
+		startLine := l.line
+		startCol := l.col
+
+		// Find the matching end delimiter.
 		for !l.eof() {
 			if l.matchByte(d.End) {
+				endPos := l.pos
+				endLine := l.line
+				endCol := l.col
+
+				// Lex the content between the delimiters.
+				sub := New(l.data[startPos:endPos], l.Settings)
+				sub.line = startLine
+				sub.col = startCol
+
+				tokens, err := sub.Lex()
+				if err != nil {
+					return false
+				}
+
+				l.tokens = append(l.tokens, tokens...)
+
+				// Emit closing delimiter.
 				l.emit(TokenDedent, d.End)
 
+				// Jump to the end delimiter.
+				l.pos = endPos
+				l.line = endLine
+				l.col = endCol
+
+				// Consume the end delimiter.
 				for range d.End {
-					// if l.peek() == '\n' {
-					// 	l.CreateLineEnd()
-					// }
 					l.advance()
 				}
 
 				return true
 			}
 
-			switch {
-			case l.CreateIndent():
-			case l.CreateOperator():
-			case l.isLetter():
-				l.CreateIdentifier()
-			case l.isLineEnd():
-				l.CreateLineEnd()
-			case l.CreateWhiteSpaces():
-			default:
-				l.CreateLiteral()
-			}
+			l.advance()
 		}
 
-		return true
+		// Unterminated delimiter.
+		return false
 	}
 
 	return false

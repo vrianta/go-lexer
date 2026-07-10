@@ -19,6 +19,9 @@ func (l *lexer) isLineEnd() bool {
 
 // checking if the current byte is a letter or not
 func (l *lexer) isLetter() bool {
+	if l.eof() {
+		return false
+	}
 	b := l.peek()
 	return (b >= 'a' && b <= 'z') ||
 		(b >= 'A' && b <= 'Z')
