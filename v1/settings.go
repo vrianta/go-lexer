@@ -24,6 +24,26 @@ type Settings struct {
 	Accessors [][]byte
 
 	/*
+	 * In Some cases we use $ to decalte a var or may be * for pouinter we can canll them Annotations
+	 * so that we know they are special for a var or some operations
+	 * Example: in python we use @
+	 */
+	Annotations [][]byte
+
+	/*
+	 * Specific Keys while have some rooted values in the perser
+	 * example while,for,is,and,false,true etc
+	 */
+	Keywords [][]byte
+
+	/*
+	 * Separators are symbols that divide related language elements,
+	 * such as function arguments, collection values, or variable declarations.
+	 * Example: ,
+	 */
+	Separators [][]byte
+
+	/*
 	 * End of line which indicates when to start looking for new code
 	 * for exaple go use \n c uses ;
 	 */

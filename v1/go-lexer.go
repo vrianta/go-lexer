@@ -43,6 +43,8 @@ type lexer struct {
 
 	// Tokens
 	tokens Tokens
+
+	lastByte []byte // store a last byte which mainly used in Operators Seperator so that we do not double loop
 }
 
 func (l *lexer) Lex() (Tokens, error) {
@@ -54,12 +56,22 @@ func (l *lexer) Lex() (Tokens, error) {
 			continue
 		case l.CreateIndent():
 			continue
+		case l.CreateKeyword():
+			continue
 		case l.isLetter():
 			l.CreateIdentifier()
 			continue
-		case l.CreateAccessor():
+		case l.isAnnotation():
+			l.createAnnotations()
 			continue
-		case l.CreateOperator():
+		case l.isSeperator():
+			l.CreateSeparator()
+			continue
+		case l.isAccessor():
+			l.CreateAccessor()
+			continue
+		case l.isOperator():
+			l.CreateOperator()
 			continue
 		case l.CreateWhiteSpaces():
 			continue

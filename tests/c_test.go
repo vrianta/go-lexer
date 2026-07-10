@@ -16,7 +16,7 @@ func TestCLexer(t *testing.T) {
 			name:  "Variable Declaration",
 			input: "int a = 10;\n",
 			expected: []golexer.TokenType{
-				golexer.TokenIdentifier,
+				golexer.TokenKeyword, // int
 				golexer.TokenSpace,
 				golexer.TokenIdentifier,
 				golexer.TokenSpace,
@@ -43,29 +43,29 @@ func TestCLexer(t *testing.T) {
 			name:  "Function Call",
 			input: "printf(\"Hello\");\n",
 			expected: []golexer.TokenType{
-				golexer.TokenIdentifier,
-				golexer.TokenOperator,
-				golexer.TokenIndent,
-				golexer.TokenIdentifier,
-				golexer.TokenDedent,
-				golexer.TokenOperator,
-				golexer.TokenOperator,
-				golexer.TokenLineEnd,
+				golexer.TokenIdentifier, // printf
+				golexer.TokenIndent,     // (
+				golexer.TokenIndent,     // "
+				golexer.TokenIdentifier, // Hello
+				golexer.TokenDedent,     // "
+				golexer.TokenDedent,     // )
+				golexer.TokenOperator,   // ;
+				golexer.TokenLineEnd,    // \n
 			},
 		},
 		{
 			name:  "Struct Access",
 			input: "person.age = 20;\n",
 			expected: []golexer.TokenType{
-				golexer.TokenIdentifier,
-				golexer.TokenOperator,
-				golexer.TokenIdentifier,
-				golexer.TokenSpace,
-				golexer.TokenOperator,
-				golexer.TokenSpace,
-				golexer.TokenLiteral,
-				golexer.TokenOperator,
-				golexer.TokenLineEnd,
+				golexer.TokenIdentifier, // person
+				golexer.TokenAccessor,   //  .
+				golexer.TokenIdentifier, // age
+				golexer.TokenSpace,      //
+				golexer.TokenOperator,   // =
+				golexer.TokenSpace,      //
+				golexer.TokenLiteral,    // 20
+				golexer.TokenOperator,   // ;
+				golexer.TokenLineEnd,    // \n
 			},
 		},
 		{
@@ -74,19 +74,19 @@ func TestCLexer(t *testing.T) {
 }
 `,
 			expected: []golexer.TokenType{
-				golexer.TokenIdentifier,
+				golexer.TokenKeyword, // if
 				golexer.TokenSpace,
-				golexer.TokenOperator,
+				golexer.TokenIndent, // (
 				golexer.TokenIdentifier,
 				golexer.TokenSpace,
 				golexer.TokenOperator,
 				golexer.TokenSpace,
 				golexer.TokenLiteral,
-				golexer.TokenOperator,
+				golexer.TokenDedent, // )
 				golexer.TokenSpace,
-				golexer.TokenIndent,
+				golexer.TokenIndent, // {
 				golexer.TokenLineEnd,
-				golexer.TokenDedent,
+				golexer.TokenDedent, // }
 				golexer.TokenLineEnd,
 			},
 		},
@@ -125,8 +125,9 @@ world */
 }
 `,
 			expected: []golexer.TokenType{
-				golexer.TokenIndent,     // for(
-				golexer.TokenIdentifier, // int
+				golexer.TokenKeyword,    // for
+				golexer.TokenIndent,     // (
+				golexer.TokenKeyword,    // int
 				golexer.TokenSpace,      //
 				golexer.TokenIdentifier, // i
 				golexer.TokenOperator,   // =
@@ -140,9 +141,150 @@ world */
 				golexer.TokenOperator,   // ++
 				golexer.TokenDedent,     // )
 				golexer.TokenIndent,     // {
+				golexer.TokenLineEnd,
+				golexer.TokenDedent, // }
+				golexer.TokenLineEnd,
+			},
+		},
+		{
+			name:  "While Loop",
+			input: "while (count < 10) {\n}\n",
+			expected: []golexer.TokenType{
+				golexer.TokenKeyword, // while
+				golexer.TokenSpace,
+				golexer.TokenIndent, // (
+				golexer.TokenIdentifier,
+				golexer.TokenSpace,
+				golexer.TokenOperator, // <
+				golexer.TokenSpace,
+				golexer.TokenLiteral, // 10
+				golexer.TokenDedent,  // )
+				golexer.TokenSpace,
+				golexer.TokenIndent, // {
+				golexer.TokenLineEnd,
+				golexer.TokenDedent, // }
+				golexer.TokenLineEnd,
+			},
+		},
+		{
+			name:  "Return Statement",
+			input: "return value;\n",
+			expected: []golexer.TokenType{
+				golexer.TokenKeyword, // return
+				golexer.TokenSpace,
+				golexer.TokenIdentifier, // value
+				golexer.TokenOperator,   // ;
+				golexer.TokenLineEnd,
+			},
+		},
+		{
+			name:  "Else Statement",
+			input: "else {\n}\n",
+			expected: []golexer.TokenType{
+				golexer.TokenKeyword, // else
+				golexer.TokenSpace,
+				golexer.TokenIndent, // {
+				golexer.TokenLineEnd,
+				golexer.TokenDedent, // }
+				golexer.TokenLineEnd,
+			},
+		},
+		{
+			name:  "Function Declaration",
+			input: "int add(int a, int b) {\n}\n",
+			expected: []golexer.TokenType{
+				golexer.TokenKeyword,    // int
+				golexer.TokenSpace,      //
+				golexer.TokenIdentifier, // add
+				golexer.TokenIndent,     // (
+				golexer.TokenKeyword,    // int
+				golexer.TokenSpace,      //
+				golexer.TokenIdentifier, // a
+				golexer.TokenSeparator,  // ,
+				golexer.TokenSpace,      //
+				golexer.TokenKeyword,    // int
+				golexer.TokenSpace,      //
+				golexer.TokenIdentifier, // b
+				golexer.TokenDedent,     // )
+				golexer.TokenSpace,      //
+				golexer.TokenIndent,     // {
 				golexer.TokenLineEnd,    // \n
 				golexer.TokenDedent,     // }
 				golexer.TokenLineEnd,    // \n
+			},
+		},
+		{
+			name:  "Array Declaration",
+			input: "int numbers[10];\n",
+			expected: []golexer.TokenType{
+				golexer.TokenKeyword, // int
+				golexer.TokenSpace,
+				golexer.TokenIdentifier, // numbers
+				golexer.TokenOperator,   // [
+				golexer.TokenLiteral,    // 10
+				golexer.TokenOperator,   // ]
+				golexer.TokenOperator,   // ;
+				golexer.TokenLineEnd,
+			},
+		},
+		{
+			name:  "Struct Declaration",
+			input: "struct Person {\n};\n",
+			expected: []golexer.TokenType{
+				golexer.TokenKeyword, // struct
+				golexer.TokenSpace,
+				golexer.TokenIdentifier, // Person
+				golexer.TokenSpace,
+				golexer.TokenIndent, // {
+				golexer.TokenLineEnd,
+				golexer.TokenDedent,   // }
+				golexer.TokenOperator, // ;
+				golexer.TokenLineEnd,
+			},
+		},
+		{
+			name:  "Logical Expression",
+			input: "if (enabled && ready) {\n}\n",
+			expected: []golexer.TokenType{
+				golexer.TokenKeyword, // if
+				golexer.TokenSpace,
+				golexer.TokenIndent, // (
+				golexer.TokenIdentifier,
+				golexer.TokenSpace,
+				golexer.TokenOperator, // &&
+				golexer.TokenSpace,
+				golexer.TokenIdentifier,
+				golexer.TokenDedent, // )
+				golexer.TokenSpace,
+				golexer.TokenIndent, // {
+				golexer.TokenLineEnd,
+				golexer.TokenDedent, // }
+				golexer.TokenLineEnd,
+			},
+		},
+		{
+			name:  "Increment",
+			input: "count++;\n",
+			expected: []golexer.TokenType{
+				golexer.TokenIdentifier, // count
+				golexer.TokenOperator,   // ++
+				golexer.TokenOperator,   // ;
+				golexer.TokenLineEnd,
+			},
+		},
+		{
+			name:  "Pointer Member Access",
+			input: "person->age = 20;\n",
+			expected: []golexer.TokenType{
+				golexer.TokenIdentifier, // person
+				golexer.TokenAccessor,   // ->
+				golexer.TokenIdentifier, // age
+				golexer.TokenSpace,      //
+				golexer.TokenOperator,   // =
+				golexer.TokenSpace,      //
+				golexer.TokenLiteral,    // 20
+				golexer.TokenOperator,   // ;
+				golexer.TokenLineEnd,
 			},
 		},
 	}
@@ -166,7 +308,7 @@ world */
 				End:   []byte("\n"),
 			},
 			{
-				Start: []byte("for("),
+				Start: []byte("("),
 				End:   []byte(")"),
 			},
 			{
@@ -174,8 +316,50 @@ world */
 				End:   []byte{'}'},
 			},
 		},
+		Accessors: [][]byte{
+			{'-', '>'},
+			{'.'},
+		},
+		Separators: [][]byte{
+			{','},
+		},
 		LineEnd: []byte{
 			'\n',
+		},
+		Keywords: [][]byte{
+			[]byte("if"),
+			[]byte("else"),
+			[]byte("switch"),
+			[]byte("case"),
+			[]byte("default"),
+
+			[]byte("for"),
+			[]byte("while"),
+			[]byte("do"),
+
+			[]byte("break"),
+			[]byte("continue"),
+			[]byte("return"),
+			[]byte("goto"),
+
+			[]byte("struct"),
+			[]byte("union"),
+			[]byte("enum"),
+			[]byte("typedef"),
+
+			[]byte("const"),
+			[]byte("static"),
+			[]byte("extern"),
+			[]byte("volatile"),
+			[]byte("register"),
+
+			[]byte("sizeof"),
+
+			[]byte("int"),
+			[]byte("float"),
+
+			[]byte("new"),
+			[]byte("delete"),
 		},
 		Operators: [][]byte{
 			[]byte("=="),

@@ -19,6 +19,20 @@ func (l *lexer) CreateIdentifier() {
 			break
 		}
 
+		if l.isIndent() {
+			defer l.CreateIndent()
+			break
+		}
+
+		if l.isAnnotation() {
+			defer l.createAnnotations()
+			break
+		}
+		if l.isSeperator() {
+			defer l.CreateSeparator()
+			break
+		}
+
 		if l.isAccessor() {
 			defer l.CreateAccessor()
 			break
@@ -39,37 +53,72 @@ func (l *lexer) CreateIdentifier() {
 	// l.advance()
 }
 
-func (l *lexer) CreateOperator() bool {
-	for _, op := range l.Settings.Operators {
-		if l.matchByte(op) {
-			l.emit(TokenOperator, op)
+func (l *lexer) CreateOperator() {
 
-			for range op {
-				l.advance()
-			}
+	l.emit(TokenOperator, l.lastByte)
 
-			if !l.isLetter() {
-				l.CreateLiteral()
-			}
-
-			return true
-		}
+	for range l.lastByte {
+		l.advance()
 	}
 
-	return false
+	if !l.isLetter() {
+		l.CreateLiteral()
+	}
+
+	l.lastByte = []byte{}
 }
 
-func (l *lexer) CreateAccessor() bool {
-	for _, op := range l.Settings.Accessors {
+func (l *lexer) CreateSeparator() {
+
+	l.emit(TokenSeparator, l.lastByte)
+
+	for range l.lastByte {
+		l.advance()
+	}
+
+	if !l.isLetter() {
+		l.CreateLiteral()
+	}
+
+	l.lastByte = []byte{}
+}
+
+func (l *lexer) createAnnotations() {
+
+	l.emit(TokenAnnotation, l.lastByte)
+
+	for range l.lastByte {
+		l.advance()
+	}
+
+	if l.isLetter() {
+		l.CreateIdentifier()
+	}
+
+	l.lastByte = []byte{}
+}
+
+func (l *lexer) CreateAccessor() {
+	l.emit(TokenAccessor, l.lastByte)
+
+	for range l.lastByte {
+		l.advance()
+	}
+
+	if !l.isLetter() {
+		l.CreateLiteral()
+	}
+
+	l.lastByte = []byte{}
+}
+
+func (l *lexer) CreateKeyword() bool {
+	for _, op := range l.Settings.Keywords {
 		if l.matchByte(op) {
-			l.emit(TokenAccessor, op)
+			l.emit(TokenKeyword, op)
 
 			for range op {
 				l.advance()
-			}
-
-			if l.isLetter() {
-				l.CreateIdentifier()
 			}
 
 			return true
@@ -97,6 +146,22 @@ func (l *lexer) CreateLiteral() {
 		if l.CreateIndent() {
 			return
 		}
+
+		if l.isAnnotation() {
+			defer l.createAnnotations()
+			break
+		}
+
+		if l.isSeperator() {
+			defer l.CreateSeparator()
+			break
+		}
+
+		if l.isAccessor() {
+			defer l.CreateAccessor()
+			break
+		}
+
 		if l.isOperator() {
 			defer l.CreateLiteral()
 			defer l.CreateOperator()

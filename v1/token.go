@@ -12,11 +12,14 @@ const (
 
 	TokenIdentifier
 	TokenOperator
-	TokenAccessor // define items which will be used to call child objects
+	TokenAccessor   // define items which will be used to call child objects
+	TokenSeparator  // seperate elemts
+	TokenAnnotation // mainly to use in pointers * or may be variable declaration in a string $ etc
 	TokenLiteral
 
 	TokenIndent
 	TokenDedent
+	TokenKeyword
 
 	TokenSpace
 	TokenTab
@@ -31,9 +34,12 @@ var tokenTypeString = [...]string{
 	TokenIdentifier: "Identifier",
 	TokenOperator:   "Operator",
 	TokenAccessor:   "Accessor",
+	TokenSeparator:  "Separator",
+	TokenAnnotation: "Annotation",
 	TokenLiteral:    "Literal",
 	TokenIndent:     "Indent",
 	TokenDedent:     "Dedent",
+	TokenKeyword:    "Keywords",
 	TokenSpace:      "Space",
 	TokenTab:        "Tab",
 	TokenLineEnd:    "Line End",

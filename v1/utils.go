@@ -52,6 +52,7 @@ func (l *lexer) emit(t TokenType, value []byte) {
 	l.tokens = append(l.tokens, token{
 		Type:   t,
 		Value:  value,
+		Offset: l.pos,
 		Line:   l.line,
 		Column: l.col,
 	})

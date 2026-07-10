@@ -52,7 +52,7 @@ func TestYAMLLexer(t *testing.T) {
 				golexer.TokenIdentifier,
 				golexer.TokenOperator,
 				golexer.TokenSpace,
-				golexer.TokenIdentifier,
+				golexer.TokenKeyword,
 				golexer.TokenLineEnd,
 			},
 		},
@@ -186,9 +186,49 @@ func TestYAMLLexer(t *testing.T) {
 				golexer.TokenDedent,
 			},
 		},
+		{
+			name:  "Boolean",
+			input: "enabled: true\n",
+			expected: []golexer.TokenType{
+				golexer.TokenIdentifier,
+				golexer.TokenOperator,
+				golexer.TokenSpace,
+				golexer.TokenKeyword,
+				golexer.TokenLineEnd,
+			},
+		},
+		{
+			name:  "False Boolean",
+			input: "enabled: false\n",
+			expected: []golexer.TokenType{
+				golexer.TokenIdentifier,
+				golexer.TokenOperator,
+				golexer.TokenSpace,
+				golexer.TokenKeyword,
+				golexer.TokenLineEnd,
+			},
+		},
+		{
+			name:  "Null",
+			input: "value: null\n",
+			expected: []golexer.TokenType{
+				golexer.TokenIdentifier,
+				golexer.TokenOperator,
+				golexer.TokenSpace,
+				golexer.TokenKeyword,
+				golexer.TokenLineEnd,
+			},
+		},
 	}
 
 	settings := golexer.Settings{
+		Keywords: [][]byte{
+			[]byte("true"),
+			[]byte("false"),
+			[]byte("null"),
+			[]byte("~"),
+		},
+
 		Indentations: []golexer.Delimiter{
 			{
 				Start: []byte(`"`),
@@ -235,6 +275,7 @@ func TestYAMLLexer(t *testing.T) {
 			{','},
 			{'<', '<', ':'},
 		},
+
 		RegisterSpaces: true,
 	}
 

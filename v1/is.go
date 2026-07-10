@@ -5,6 +5,27 @@ import "slices"
 func (l *lexer) isOperator() bool {
 	for _, op := range l.Settings.Operators {
 		if l.matchByte(op) {
+			l.lastByte = op
+			return true
+		}
+	}
+	return false
+}
+
+func (l *lexer) isAnnotation() bool {
+	for _, at := range l.Settings.Annotations {
+		if l.matchByte(at) {
+			l.lastByte = at
+			return true
+		}
+	}
+	return false
+}
+
+func (l *lexer) isSeperator() bool {
+	for _, sp := range l.Settings.Separators {
+		if l.matchByte(sp) {
+			l.lastByte = sp
 			return true
 		}
 	}
@@ -12,8 +33,18 @@ func (l *lexer) isOperator() bool {
 }
 
 func (l *lexer) isAccessor() bool {
-	for _, op := range l.Settings.Accessors {
-		if l.matchByte(op) {
+	for _, ac := range l.Settings.Accessors {
+		if l.matchByte(ac) {
+			l.lastByte = ac
+			return true
+		}
+	}
+	return false
+}
+
+func (l *lexer) isIndent() bool {
+	for _, op := range l.Settings.Indentations {
+		if l.matchByte(op.Start) {
 			return true
 		}
 	}
