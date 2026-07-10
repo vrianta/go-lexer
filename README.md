@@ -30,45 +30,43 @@ func main() {
 			[]byte("-"),
 		},
 
-		LineEnd: []byte{
-			'\n',
-		},
-
+		LineEnd: []byte{'\n'},
 		RegisterSpaces: true,
 	}
 
-	lexer := golexer.New(
-		[]byte("name: Joy\n"),
-		settings,
-	)
+	lexer := golexer.New([]byte("name: Joy\n"), settings)
 
 	tokens, err := lexer.Lex()
 	if err != nil {
 		panic(err)
 	}
 
-	fmt.Println(tokens)
+	tokens.Print()
 }
 ```
 
 Output:
 
 ```text
-Token{Type:Identifier, Value:"name"}
-Token{Type:Operator, Value:":"}
-Token{Type:Space, Value:" "}
-Token{Type:Identifier, Value:"Joy"}
-Token{Type:Line End, Value:"\n"}
+Token{Type:Identifier, Value:"name", Offset:0, Line:0, Column:0}
+Token{Type:Operator, Value:":", Offset:4, Line:0, Column:4}
+Token{Type:Space, Value:" ", Offset:5, Line:0, Column:5}
+Token{Type:Identifier, Value:"Joy", Offset:6, Line:0, Column:6}
+Token{Type:Line End, Value:"\n", Offset:9, Line:0, Column:9}
 ```
 
 ## Settings
 
-Lexer behavior is controlled using `Settings`.
+Lexer behavior is controlled with `golexer.Settings`.
 
 ```go
 type Settings struct {
 	Indentations []Delimiter
 	Operators    [][]byte
+	Accessors    [][]byte
+	Separators   [][]byte
+	Annotations  [][]byte
+	Keywords     [][]byte
 	LineEnd      []byte
 
 	RegisterSpaces bool
@@ -78,7 +76,7 @@ type Settings struct {
 
 ### Operators
 
-Operators define patterns that should generate an `Operator` token.
+Operators define patterns that generate an `Operator` token.
 
 ```go
 Operators: [][]byte{
@@ -104,20 +102,9 @@ Operators: [][]byte{
 
 Longer operators are matched before shorter operators.
 
-For example:
+For example, `>=` is recognized as a single operator instead of `>` followed by `=`.
 
-```text
->=
-```
-
-will be generated as one operator instead of:
-
-```text
->
-=
-```
-
-## Indentations
+### Indentations
 
 Indentations define content enclosed between a start and an end pattern.
 
@@ -153,31 +140,26 @@ Identifier
 Dedent
 ```
 
-The content between the delimiters is passed through a new lexer. This means operators, identifiers, spaces, and other configured patterns can still be identified inside an indentation.
+The content inside delimiters is lexed again, so operators, identifiers, spaces, and other patterns can still be recognized.
 
 Indentations are not limited to strings. They can represent comments, blocks, functions, or any custom pattern.
+
+### Accessors, Separators, Annotations, and Keywords
+
+- `Accessors` identify items used to access nested values.
+- `Separators` identify symbols that divide related elements like commas.
+- `Annotations` identify special markers such as `@` or `$`.
+- `Keywords` identify reserved words such as `if`, `for`, `true`, or `false`.
 
 ## YAML Example
 
 ```go
 settings := golexer.Settings{
 	Indentations: []golexer.Delimiter{
-		{
-			Start: []byte(`"`),
-			End:   []byte(`"`),
-		},
-		{
-			Start: []byte(`'`),
-			End:   []byte(`'`),
-		},
-		{
-			Start: []byte("#"),
-			End:   []byte("\n"),
-		},
-		{
-			Start: []byte("|"),
-			End:   []byte("\n\n"),
-		},
+		{Start: []byte(`"`), End: []byte(`"`)},
+		{Start: []byte(`'`), End: []byte(`'`)},
+		{Start: []byte("#"), End: []byte("\n")},
+		{Start: []byte("|"), End: []byte("\n\n")},
 	},
 
 	Operators: [][]byte{
@@ -190,10 +172,7 @@ settings := golexer.Settings{
 		[]byte(","),
 	},
 
-	LineEnd: []byte{
-		'\n',
-	},
-
+	LineEnd: []byte{'\n'},
 	RegisterSpaces: true,
 }
 ```
@@ -207,31 +186,19 @@ languages:
 - Rust
 ```
 
-The lexer generates identifiers, operators, spaces, and line-end tokens based on the provided settings.
+The lexer produces identifiers, operators, spaces, and line-end tokens based on the settings.
 
 ## C Example
 
-The same lexer can be configured for C syntax.
+The same lexer works for C-like syntax.
 
 ```go
 settings := golexer.Settings{
 	Indentations: []golexer.Delimiter{
-		{
-			Start: []byte(`"`),
-			End:   []byte(`"`),
-		},
-		{
-			Start: []byte("/*"),
-			End:   []byte("*/"),
-		},
-		{
-			Start: []byte("//"),
-			End:   []byte("\n"),
-		},
-		{
-			Start: []byte("{"),
-			End:   []byte("}"),
-		},
+		{Start: []byte(`"`), End: []byte(`"`)},
+		{Start: []byte("/*"), End: []byte("*/")},
+		{Start: []byte("//"), End: []byte("\n")},
+		{Start: []byte("{"), End: []byte("}")},
 	},
 
 	Operators: [][]byte{
@@ -241,7 +208,6 @@ settings := golexer.Settings{
 		[]byte("<="),
 		[]byte("++"),
 		[]byte("--"),
-
 		[]byte("="),
 		[]byte("+"),
 		[]byte("-"),
@@ -250,10 +216,7 @@ settings := golexer.Settings{
 		[]byte(";"),
 	},
 
-	LineEnd: []byte{
-		'\n',
-	},
-
+	LineEnd: []byte{'\n'},
 	RegisterSpaces: true,
 	RegisterTabs:   true,
 }
@@ -269,7 +232,7 @@ if (age >= 18) {
 }
 ```
 
-GoLexer uses the same lexer implementation. Only the settings change.
+The lexer implementation stays the same; only the settings change.
 
 ## Token Types
 
@@ -277,19 +240,18 @@ GoLexer currently generates the following token types:
 
 ```go
 TokenEOF
-
 TokenIdentifier
 TokenOperator
+TokenAccessor
+TokenSeparator
+TokenAnnotation
 TokenLiteral
-
 TokenIndent
 TokenDedent
-
+TokenKeyword
 TokenSpace
 TokenTab
-
 TokenLineEnd
-
 TokenUnknown
 ```
 
@@ -311,12 +273,27 @@ type Token struct {
 Example:
 
 ```text
-Token{
-	Type: Identifier,
-	Value: "name",
-	Line: 0,
-	Column: 0,
-}
+Token{Type: Identifier, Value: "name", Line: 0, Column: 0}
+```
+
+Tokens can also be printed with `Tokens.Print()`.
+
+## Example Application
+
+The `example/` folder contains a sample lexer configuration for YAML-like input.
+
+Run it with:
+
+```bash
+go run ./example
+```
+
+## Tests
+
+Run the project tests with:
+
+```bash
+go test ./...
 ```
 
 ## Design
@@ -325,21 +302,19 @@ GoLexer follows a simple rule:
 
 > The lexer provides the logic. The settings define the language.
 
-The lexer is not connected to one syntax or language.
+The lexer is not tied to a single syntax or language. It can be configured for:
 
-The same lexer can be configured for:
-
-* Configuration languages
-* Programming languages
-* Markup languages
-* Template languages
-* Custom syntax
+- Configuration languages
+- Programming languages
+- Markup languages
+- Template languages
+- Custom syntax
 
 ## Current Status
 
-GoLexer is currently under development.
+GoLexer is under development.
 
-The API and lexer behavior may change while new language patterns and edge cases are tested.
+The API and lexer behavior may change as new language patterns and edge cases are tested.
 
 ## License
 
