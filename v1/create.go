@@ -19,7 +19,13 @@ func (l *lexer) CreateIdentifier() {
 			break
 		}
 
+		if l.isAccessor() {
+			defer l.CreateAccessor()
+			break
+		}
+
 		if l.isOperator() {
+			defer l.CreateOperator()
 			break
 		}
 
@@ -44,6 +50,26 @@ func (l *lexer) CreateOperator() bool {
 
 			if !l.isLetter() {
 				l.CreateLiteral()
+			}
+
+			return true
+		}
+	}
+
+	return false
+}
+
+func (l *lexer) CreateAccessor() bool {
+	for _, op := range l.Settings.Accessors {
+		if l.matchByte(op) {
+			l.emit(TokenAccessor, op)
+
+			for range op {
+				l.advance()
+			}
+
+			if l.isLetter() {
+				l.CreateIdentifier()
 			}
 
 			return true

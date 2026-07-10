@@ -11,6 +11,15 @@ func (l *lexer) isOperator() bool {
 	return false
 }
 
+func (l *lexer) isAccessor() bool {
+	for _, op := range l.Settings.Accessors {
+		if l.matchByte(op) {
+			return true
+		}
+	}
+	return false
+}
+
 func (l *lexer) isLineEnd() bool {
 	c := l.peek()
 

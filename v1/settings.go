@@ -18,6 +18,12 @@ type Settings struct {
 	Operators [][]byte
 
 	/*
+	 * Accessors are those items which we use to access child items
+	 * Some cases this might be needed
+	 */
+	Accessors [][]byte
+
+	/*
 	 * End of line which indicates when to start looking for new code
 	 * for exaple go use \n c uses ;
 	 */

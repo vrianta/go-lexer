@@ -57,6 +57,8 @@ func (l *lexer) Lex() (Tokens, error) {
 		case l.isLetter():
 			l.CreateIdentifier()
 			continue
+		case l.CreateAccessor():
+			continue
 		case l.CreateOperator():
 			continue
 		case l.CreateWhiteSpaces():

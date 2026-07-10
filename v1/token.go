@@ -12,6 +12,7 @@ const (
 
 	TokenIdentifier
 	TokenOperator
+	TokenAccessor // define items which will be used to call child objects
 	TokenLiteral
 
 	TokenIndent
@@ -29,6 +30,7 @@ var tokenTypeString = [...]string{
 	TokenEOF:        "EOF",
 	TokenIdentifier: "Identifier",
 	TokenOperator:   "Operator",
+	TokenAccessor:   "Accessor",
 	TokenLiteral:    "Literal",
 	TokenIndent:     "Indent",
 	TokenDedent:     "Dedent",
